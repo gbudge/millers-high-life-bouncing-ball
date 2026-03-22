@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miller High Life – Bouncing Ball Sign</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+    }
+
+    /* ── Bouncing sign container ── */
+    #sign {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      /* color set by JS */
+    }
+
+    /* ── Ball ── */
+    #ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8 30%, transparent 70%),
+                  radial-gradient(circle at 60% 60%, #0004 40%, transparent 70%),
+                  currentColor;
+      box-shadow: 0 0 18px 6px currentColor, 0 0 40px 12px currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ── "MILLER" text ── */
+    .brand-miller {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: currentColor;
+      text-shadow:
+        0 0 8px  currentColor,
+        0 0 20px currentColor,
+        0 0 40px currentColor;
+    }
+
+    /* ── Decorative rule ── */
+    .divider {
+      width: 100%;
+      height: 3px;
+      background: currentColor;
+      border-radius: 2px;
+      box-shadow: 0 0 8px 2px currentColor, 0 0 18px 4px currentColor;
+    }
+
+    /* ── "HIGH LIFE" text ── */
+    .brand-highlife {
+      font-size: 4.2rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-style: italic;
+      color: currentColor;
+      text-shadow:
+        0 0 8px  currentColor,
+        0 0 20px currentColor,
+        0 0 50px currentColor;
+    }
+
+    /* ── Tagline ── */
+    .tagline {
+      font-size: 0.9rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: currentColor;
+      opacity: 0.85;
+      text-shadow:
+        0 0 6px  currentColor,
+        0 0 14px currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sign">
+    <div id="ball"></div>
+    <div class="brand-miller">Miller</div>
+    <div class="divider"></div>
+    <div class="brand-highlife">High Life</div>
+    <div class="tagline">The Champagne of Beers</div>
+  </div>
+
+  <script>
+    const sign = document.getElementById('sign');
+
+    // Neon colour palette – cycles on each wall bounce
+    const colors = [
+      '#ffd700', // gold
+      '#ff4500', // orange-red
+      '#00cfff', // cyan
+      '#ff69b4', // hot pink
+      '#7fff00', // chartreuse
+      '#da70d6', // orchid
+      '#ff8c00', // dark orange
+    ];
+    let colorIndex = 0;
+
+    function setColor(hex) {
+      sign.style.color = hex;
+      // currentColor propagates to all children automatically
+    }
+
+    // ── Physics ──────────────────────────────────────────────────────────────
+    // Start near centre with a random velocity
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    let x, y, vx, vy;
+
+    function init() {
+      const sw = window.innerWidth;
+      const sh = window.innerHeight;
+      const w  = sign.offsetWidth;
+      const h  = sign.offsetHeight;
+
+      x  = (sw - w) / 2;
+      y  = (sh - h) / 2;
+      vx = rand(1.4, 2.2) * (Math.random() < 0.5 ? 1 : -1);
+      vy = rand(1.0, 1.8) * (Math.random() < 0.5 ? 1 : -1);
+
+      setColor(colors[colorIndex]);
+      sign.style.left = x + 'px';
+      sign.style.top  = y + 'px';
+    }
+
+    function nextColor() {
+      colorIndex = (colorIndex + 1) % colors.length;
+      setColor(colors[colorIndex]);
+    }
+
+    function step() {
+      const sw = window.innerWidth;
+      const sh = window.innerHeight;
+      const w  = sign.offsetWidth;
+      const h  = sign.offsetHeight;
+
+      x += vx;
+      y += vy;
+
+      let bounced = false;
+
+      if (x <= 0) {
+        x  = 0;
+        vx = Math.abs(vx);
+        bounced = true;
+      } else if (x + w >= sw) {
+        x  = sw - w;
+        vx = -Math.abs(vx);
+        bounced = true;
+      }
+
+      if (y <= 0) {
+        y  = 0;
+        vy = Math.abs(vy);
+        bounced = true;
+      } else if (y + h >= sh) {
+        y  = sh - h;
+        vy = -Math.abs(vy);
+        bounced = true;
+      }
+
+      if (bounced) nextColor();
+
+      sign.style.left = x + 'px';
+      sign.style.top  = y + 'px';
+
+      requestAnimationFrame(step);
+    }
+
+    // Wait for layout so offsetWidth/Height are correct
+    window.addEventListener('load', () => {
+      init();
+      requestAnimationFrame(step);
+    });
+
+    // Re-centre on resize (keep ball in bounds)
+    window.addEventListener('resize', () => {
+      const sw = window.innerWidth;
+      const sh = window.innerHeight;
+      const w  = sign.offsetWidth;
+      const h  = sign.offsetHeight;
+      x = Math.max(0, Math.min(x, sw - w));
+      y = Math.max(0, Math.min(y, sh - h));
+    });
+  </script>
+</body>
+</html>
